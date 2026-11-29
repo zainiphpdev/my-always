@@ -50,17 +50,18 @@ button{font-family:inherit;}
   background:radial-gradient(circle at 50% 40%,#2a0a3d,var(--bg2));transition:opacity .9s var(--ease),visibility .9s;
   padding:calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));text-align:center;}
 #intro.gone{opacity:0;visibility:hidden;}
+#intro .env-kicker,#intro .env-letter span{transition:opacity .5s;}
+html:not(.fonts-ok) #intro .env-kicker,html:not(.fonts-ok) #intro .env-letter span,html:not(.fonts-ok) #intro .tap-hint{opacity:0;animation:none;}
 .env-kicker{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(17px,4.6vw,20px);color:var(--rose);opacity:.9;margin-bottom:28px;padding:0 10px;}
 .envelope{position:relative;width:min(300px,76vw);aspect-ratio:3/2;cursor:pointer;filter:drop-shadow(0 20px 40px rgba(0,0,0,.45));transition:transform .5s var(--ease);}
 .envelope:active{transform:scale(.98);}
 .env-body{position:absolute;inset:0;border-radius:12px;background:linear-gradient(160deg,#7a1f52,#59123c);border:1px solid rgba(255,255,255,.1);}
 .env-flap{position:absolute;top:0;left:0;width:100%;height:58%;background:linear-gradient(160deg,#8f2a60,#6d1848);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s var(--ease);z-index:3;border-radius:12px 12px 0 0;}
 .envelope.open .env-flap{transform:rotateX(180deg);z-index:0;}
-.env-letter{position:absolute;left:6%;right:6%;top:14%;height:72%;background:linear-gradient(180deg,#fff,#ffe9f2);border-radius:8px;z-index:2;display:flex;align-items:center;justify-content:center;transition:transform .7s .25s var(--ease);box-shadow:0 8px 20px rgba(0,0,0,.25);}
+.env-letter{position:absolute;left:6%;right:6%;top:14%;height:72%;background:linear-gradient(180deg,#fff,#ffe9f2);border-radius:8px;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:3%;transition:transform .7s .25s var(--ease);box-shadow:0 8px 20px rgba(0,0,0,.25);}
 .envelope.open .env-letter{transform:translateY(-62%);}
 .env-letter span{font-family:'Great Vibes',cursive;font-size:30px;color:#9a1f57;padding:0 .3em;}
 .seal{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fb5,#c01f63);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:4;box-shadow:0 4px 12px rgba(0,0,0,.4);transition:opacity .4s,transform .4s;}
-.seal span{font-family:'Great Vibes',cursive;font-size:32px;line-height:1;color:#ffd98a;text-shadow:0 1px 2px rgba(90,10,40,.6);padding:0 .15em .05em;}
 .envelope.open .seal{opacity:0;transform:translate(-50%,-50%) scale(0);}
 .tap-hint{margin-top:32px;font-size:12.5px;letter-spacing:3px;text-transform:uppercase;opacity:.6;animation:pulse 2s ease-in-out infinite;}
 @keyframes pulse{0%,100%{opacity:.4;}50%{opacity:.85;}}
@@ -260,11 +261,11 @@ body.go .hero-lines span:nth-child(2){transition-delay:1.9s;}
   <div class="env-kicker">I wrote you something</div>
   <div class="envelope" id="envelope">
     <div class="env-body"></div>
-    <div class="env-letter"><span>For my wife</span></div>
+    <div class="env-letter"><span>For you</span></div>
     <div class="env-flap"></div>
-    <div class="seal"><span>Z</span></div>
+    <div class="seal">🤍</div>
   </div>
-  <div class="tap-hint">open it</div>
+  <div class="tap-hint">tap to open</div>
 </div>
 
 <button id="music" aria-label="Music">🎵</button>
@@ -428,6 +429,7 @@ const CONFIG = {
 };
 /* ========= END EDIT ========= */
 
+(function(){const ok=()=>document.documentElement.classList.add('fonts-ok');if(document.fonts){Promise.all([document.fonts.load('30px "Great Vibes"'),document.fonts.load('italic 20px "Cormorant Garamond"'),document.fonts.load('12px Manrope')]).then(ok,ok);}else ok();setTimeout(ok,3000);})();
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DPR = Math.min(window.devicePixelRatio||1, 2);
 const $ = id => document.getElementById(id);
