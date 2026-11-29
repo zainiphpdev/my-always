@@ -31,10 +31,10 @@ button{font-family:inherit;}
   radial-gradient(55% 45% at 85% 20%,#5a1340 0%,transparent 60%),
   radial-gradient(70% 60% at 50% 100%,#2a0a3d 0%,transparent 65%),
   linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 18s ease-in-out infinite;will-change:transform;}
-.b1{width:46vmax;height:46vmax;left:-10vmax;top:-12vmax;background:radial-gradient(circle,#ff5fa2,transparent 60%);}
-.b2{width:40vmax;height:40vmax;right:-12vmax;top:6vmax;background:radial-gradient(circle,#9a5bff,transparent 60%);animation-delay:-6s;}
-.b3{width:50vmax;height:50vmax;left:20vmax;bottom:-20vmax;background:radial-gradient(circle,#ffb15f,transparent 60%);opacity:.35;animation-delay:-11s;}
+.blob{position:absolute;border-radius:50%;opacity:.5;animation:drift 18s ease-in-out infinite;will-change:transform;}
+.b1{width:46vmax;height:46vmax;left:-10vmax;top:-12vmax;background:radial-gradient(circle,rgba(255,95,162,.85) 0%,rgba(255,95,162,.35) 32%,rgba(255,95,162,.08) 55%,transparent 70%);}
+.b2{width:40vmax;height:40vmax;right:-12vmax;top:6vmax;background:radial-gradient(circle,rgba(154,91,255,.85) 0%,rgba(154,91,255,.35) 32%,rgba(154,91,255,.08) 55%,transparent 70%);animation-delay:-6s;}
+.b3{width:50vmax;height:50vmax;left:20vmax;bottom:-20vmax;background:radial-gradient(circle,rgba(255,177,95,.85) 0%,rgba(255,177,95,.35) 32%,rgba(255,177,95,.08) 55%,transparent 70%);opacity:.35;animation-delay:-11s;}
 @keyframes drift{0%,100%{transform:translate(0,0) scale(1);}33%{transform:translate(6vmax,-4vmax) scale(1.1);}66%{transform:translate(-5vmax,5vmax) scale(.95);}}
 #grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
 #stars{position:fixed;inset:0;z-index:1;pointer-events:none;}
@@ -78,7 +78,7 @@ section{min-height:100svh;display:flex;flex-direction:column;align-items:center;
 /* script text that must never be cut: generous padding around every glyph */
 .script{font-family:'Great Vibes',cursive;font-weight:400;display:inline-block;white-space:nowrap;line-height:1.3;padding:.16em .42em .24em;}
 .grad{background:linear-gradient(110deg,var(--pink) 0%,var(--gold) 30%,#fff3d6 42%,var(--gold) 54%,var(--lav) 100%);background-size:250% 100%;
-  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:sheen 7s ease-in-out infinite;}
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;background-position:30% 50%;}
 @keyframes sheen{0%,100%{background-position:0% 50%;}50%{background-position:100% 50%;}}
 
 /* ===== HERO ===== */
@@ -252,7 +252,7 @@ body.go .hero-lines span:nth-child(2){transition-delay:1.9s;}
 <div id="stars"></div>
 <canvas id="fireworks"></canvas>
 <canvas id="confetti"></canvas>
-<audio id="bgm" src="leberch-happy-birthday-581704.mp3" loop preload="auto" playsinline></audio>
+<audio id="bgm" src="leberch-happy-birthday-581704.mp3" loop preload="none" playsinline></audio>
 
 <!-- INTRO -->
 <div id="intro">
@@ -318,7 +318,7 @@ body.go .hero-lines span:nth-child(2){transition-delay:1.9s;}
             <button>7</button><button>8</button><button>9</button>
             <button class="wide" data-k="clear">clear</button><button>0</button><button class="wide" data-k="del">⌫</button>
           </div>
-          <p class="pin-hint">hint: the first four counting numbers 😉</p>
+          <p class="pin-hint">hint: straight down the middle of a phone keypad 😉</p>
         </div>
         <div class="wall" id="wall" style="display:none"></div>
       </div>
@@ -394,7 +394,7 @@ body.go .hero-lines span:nth-child(2){transition-delay:1.9s;}
 /* ========= EDIT ME ========= */
 const CONFIG = {
   from: "Zain",
-  passkey: "1234",
+  passkey: "2580",
   photos: [
     { src:"day we met.jpeg",          cap:"the day we met" },
     { src:"that silly laugh.jpeg",    cap:"that silly laugh" },
@@ -623,7 +623,7 @@ const Cake=(()=>{
     const dt=last?Math.min((ts-last)/1000,.05):0;last=ts;if(started)clk+=dt;const vt=clk+OFF;
     if(started)events(vt);update(dt);draw(started?vt:0);
     if(vt>=END_V&&blowAt<0&&!$('cakeHint').classList.contains('show'))$('cakeHint').classList.add('show');}
-  function blow(){if(clk+OFF<END_V||blowAt>=0)return;blowAt=clk;$('cakeHint').classList.remove('show');
+  function blow(){if(clk+OFF<END_V||blowAt>=0)return;blowAt=clk;$('cakeHint').classList.remove('show');playClaps();
     CANDLES.forEach(c=>{for(let i=0;i<9;i++)smoke.push({x:c.x+rnd(-1,1),y:CTOP-4,vy:rnd(12,22),life:rnd(1.1,1.8),age:-c.blow-i*.04,ph:rnd(0,6)});});
     setTimeout(()=>{$('wish').classList.add('show');const r=card.getBoundingClientRect();burst(130,r.left+r.width/2,r.top+r.height*.4);fireShow(5);$('rebake').classList.add('show');},800);}
   function reset(){clk=0;blowAt=-1;dust=[];smoke=[];fired=new Set();['cakeHint','wish','rebake'].forEach(id=>$(id).classList.remove('show'));}
@@ -669,9 +669,9 @@ const Cake=(()=>{
 (function(){const B=$('balloons');const cols=[['#ff6ea8','#d93a7c'],['#ffd98a','#e8a93a'],['#b98cff','#7c4fd6'],['#7ad7f0','#3a9ec4'],['#ff9ec3','#e2628f'],['#9ae6b4','#4fb57c']];
   let h='';CONFIG.wishes.forEach((w,i)=>{const [c1,c2]=cols[i%cols.length];
     h+=`<div class="bcell"><div class="balloon" data-i="${i}" style="--bc:${c1};--bc2:${c2};--bd:${3.2+(i%3)*.6}s;--bdel:${-i*.7}s"><div class="bl"></div><svg class="bstr" viewBox="0 0 20 62"><path d="M10 0 C2 14 18 26 10 38 C4 48 14 54 10 62"/></svg></div></div>`;});
-  B.innerHTML=h;let popped=0,actx=null;
-  function popSound(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const n=actx.sampleRate*.09,buf=actx.createBuffer(1,n,actx.sampleRate),d=buf.getChannelData(0);
-    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=actx.createBufferSource();s.buffer=buf;const f=actx.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;const g=actx.createGain();g.gain.value=.35;s.connect(f).connect(g).connect(actx.destination);s.start();}catch(e){}}
+  B.innerHTML=h;let popped=0;
+  function popSound(){try{const a=audio();if(!a)return;a.resume();const n=Math.floor(a.sampleRate*.09),buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);const s=a.createBufferSource();s.buffer=buf;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;const g=a.createGain();g.gain.value=.35;s.connect(f).connect(g).connect(fxBus);s.start();}catch(e){}}
   B.addEventListener('click',e=>{const b=e.target.closest('.balloon');if(!b||b.classList.contains('popped'))return;
     const i=+b.dataset.i,r=b.querySelector('.bl').getBoundingClientRect();b.classList.add('popped');popSound();
     burst(44,r.left+r.width/2,r.top+r.height/2,[getComputedStyle(b).getPropertyValue('--bc').trim(),'#ffffff','#ffd98a']);
@@ -759,15 +759,68 @@ addEventListener('resize',()=>{clearTimeout(window.__fit);window.__fit=setTimeou
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 
-/* ===== Music: the real song ===== */
+/* ===== Sound: one shared Web Audio engine =====
+   The whole song is downloaded and decoded into memory before it plays, then looped
+   sample-accurately (no gap at the loop point). Nothing here listens to scrolling. */
 const bgm=$('bgm');let wantMusic=false;
-fetch(bgm.getAttribute('src')).then(r=>r.ok?r.blob():null).then(b=>{if(!b)return;const u=URL.createObjectURL(b),t=bgm.currentTime,was=!bgm.paused;bgm.src=u;if(was){bgm.currentTime=t;bgm.play().catch(()=>{});}}).catch(()=>{});
-bgm.addEventListener('pause',()=>{if(wantMusic&&!document.hidden)setTimeout(()=>{if(wantMusic&&bgm.paused&&!document.hidden)bgm.play().catch(()=>{});},250);});
+const AC=window.AudioContext||window.webkitAudioContext,MUSIC_VOL=.75;
+let ac=null,musicBuf=null,musicSrc=null,musicGain=null,fxBus=null,startedAt=0,offset=0,useEl=!AC,clapBuf=null;
+function audio(){if(!ac&&AC){ac=new AC();musicGain=ac.createGain();musicGain.gain.value=0;musicGain.connect(ac.destination);
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-10;comp.knee.value=6;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;
+    fxBus=ac.createGain();fxBus.connect(comp);comp.connect(ac.destination);}return ac;}
 function setMusicIcon(on){$('music').innerHTML=on?'<span class="bars"><i></i><i></i><i></i><i></i></span>':'🎵';}
-function playMusic(){wantMusic=true;bgm.volume=0;const p=bgm.play();if(p&&p.then)p.then(()=>{setMusicIcon(true);let v=0;const f=setInterval(()=>{v=Math.min(.75,v+.05);bgm.volume=v;if(v>=.75)clearInterval(f);},90);}).catch(()=>setMusicIcon(false));else setMusicIcon(true);}
-function pauseMusic(){wantMusic=false;bgm.pause();setMusicIcon(false);}
-$('music').addEventListener('click',()=>bgm.paused?playMusic():pauseMusic());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)bgm.pause();else if(wantMusic)bgm.play().catch(()=>{});});
+// loop points: skip the mp3's silent padding (160ms in front, 158ms behind) and the fade-out tail,
+// so the song wraps around with no gap
+let LOOP=null,startOff=0;
+function loopPoints(b){const d=b.getChannelData(0),sr=b.sampleRate,n=d.length,w=Math.floor(sr*.05);let i=0;while(i<n&&Math.abs(d[i])<.002)i++;
+  let e=n;for(let k=n-w;k>0;k-=w){let q=0;for(let m=k;m<k+w;m++)q+=d[m]*d[m];if(Math.sqrt(q/w)>.02){e=k+w;break;}}return [i/sr,e/sr];}
+function curPos(){const [a,b]=LOOP,p=startOff+(ac.currentTime-startedAt);return p<b?p:a+((p-b)%(b-a));}
+function startMusic(){if(!musicBuf||musicSrc)return;if(!LOOP)LOOP=loopPoints(musicBuf);const [a,b]=LOOP;
+  const s=ac.createBufferSource();s.buffer=musicBuf;s.loop=true;s.loopStart=a;s.loopEnd=b;s.connect(musicGain);
+  startOff=Math.min(Math.max(offset,a),b-.05);startedAt=ac.currentTime;s.start(0,startOff);musicSrc=s;
+  const g=musicGain.gain,now=ac.currentTime;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(MUSIC_VOL,now+1.2);}
+function stopMusic(){if(!musicSrc)return;offset=curPos();try{musicSrc.stop();}catch(e){}musicSrc.disconnect();musicSrc=null;}
+function elPlay(){bgm.volume=MUSIC_VOL;bgm.play().catch(()=>{});}
+function playMusic(){wantMusic=true;setMusicIcon(true);if(useEl){elPlay();return;}
+  const a=audio();a.resume();
+  // unlock for older iPhones: a silent one-sample sound inside the tap
+  try{const sb=a.createBufferSource();sb.buffer=a.createBuffer(1,1,a.sampleRate);sb.connect(a.destination);sb.start(0);}catch(e){}
+  startMusic();}
+function pauseMusic(){wantMusic=false;setMusicIcon(false);if(useEl)bgm.pause();else stopMusic();}
+$('music').addEventListener('click',()=>wantMusic?pauseMusic():playMusic());
+(function preload(){if(useEl)return;audio();
+  fetch(bgm.getAttribute('src')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+    .then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)))
+    .then(b=>{musicBuf=b;if(wantMusic)startMusic();})
+    .catch(()=>{useEl=true;if(wantMusic)elPlay();});
+  setTimeout(()=>{if(!clapBuf)clapBuf=makeClaps(ac);},1500);})();
+// only the app being hidden pauses sound; iPhone can also suspend audio after a call or alarm, so any tap brings it back
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend();if(useEl)bgm.pause();}
+  else if(wantMusic){if(ac)ac.resume();if(useEl)bgm.play().catch(()=>{});}});
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(wantMusic&&ac&&ac.state!=='running'&&!document.hidden)ac.resume();},{passive:true}));
+
+/* Crowd applause, synthesised: 48 clappers, each with its own rhythm, tone and place in the stereo field */
+function makeClaps(a){const sr=a.sampleRate,len=Math.floor(sr*3),buf=a.createBuffer(2,len,sr),L=buf.getChannelData(0),R=buf.getChannelData(1);
+  for(let c=0;c<48;c++){const rate=rnd(3.6,5.6),pan=rnd(-1,1),pl=Math.cos((pan+1)*Math.PI/4),pr=Math.sin((pan+1)*Math.PI/4),amp=rnd(.35,1);
+    const fc=rnd(800,2600),Q=rnd(.9,1.6),w=2*Math.PI*fc/sr,al=Math.sin(w)/(2*Q),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;
+    let t=rnd(0,.3);
+    while(t<3){const st=Math.floor(t*sr),tau=rnd(.006,.015)*sr,n=Math.min(Math.floor(tau*7),len-st),ga=amp*rnd(.7,1.1),att=sr*.0006;
+      let x1=0,x2=0,y1=0,y2=0;
+      for(let i=0;i<n;i++){const x=Math.random()*2-1,y=b0*x+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;
+        const v=(y*1.6+x*.25)*(i<att?i/att:1)*Math.exp(-i/tau)*ga;L[st+i]+=v*pl;R[st+i]+=v*pr;}
+      t+=(1/rate)*rnd(.82,1.18);}}
+  let lp=0;for(let i=0;i<len;i++){lp=.96*lp+.04*(Math.random()*2-1);L[i]+=lp*1.4;R[i]+=lp*1.4;}
+  const L0=L.slice(),R0=R.slice(),D=[.019,.033,.051].map(x=>Math.floor(x*sr)),G=[.28,.2,.13];
+  for(let i=0;i<len;i++)for(let k=0;k<3;k++)if(i>=D[k]){L[i]+=G[k]*R0[i-D[k]];R[i]+=G[k]*L0[i-D[k]];}
+  let pk=0;for(let i=0;i<len;i++){const tt=i/sr,e=Math.min(1,tt/.25)*(tt>2.45?Math.max(0,(3-tt)/.55):1);L[i]*=e;R[i]*=e;pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));}
+  const k=1/(pk||1),th=Math.tanh(1.8);for(let i=0;i<len;i++){L[i]=Math.tanh(1.8*L[i]*k)/th*.95;R[i]=Math.tanh(1.8*R[i]*k)/th*.95;}
+  return buf;}
+/* Applause for exactly 3 seconds, loud over the song (the song dips under it, then comes back) */
+function playClaps(){const a=audio();if(!a)return;a.resume();if(!clapBuf)clapBuf=makeClaps(a);const now=a.currentTime;
+  const s=a.createBufferSource();s.buffer=clapBuf;const g=a.createGain();g.gain.value=1.2;s.connect(g).connect(fxBus);s.start(now);s.stop(now+3);
+  if(!useEl&&musicGain){const mg=musicGain.gain,lo=wantMusic?MUSIC_VOL*.22:0,hi=wantMusic?MUSIC_VOL:0;
+    mg.cancelScheduledValues(now);mg.setValueAtTime(mg.value,now);mg.linearRampToValueAtTime(lo,now+.15);mg.setValueAtTime(lo,now+2.85);mg.linearRampToValueAtTime(hi,now+3.6);}
+  else if(useEl){bgm.volume=.18;setTimeout(()=>{bgm.volume=MUSIC_VOL;},3000);}}
 
 /* ===== Intro ===== */
 let opened=false;
