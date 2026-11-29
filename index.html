@@ -60,6 +60,7 @@ button{font-family:inherit;}
 .envelope.open .env-letter{transform:translateY(-62%);}
 .env-letter span{font-family:'Great Vibes',cursive;font-size:30px;color:#9a1f57;padding:0 .3em;}
 .seal{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8fb5,#c01f63);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:4;box-shadow:0 4px 12px rgba(0,0,0,.4);transition:opacity .4s,transform .4s;}
+.seal span{font-family:'Great Vibes',cursive;font-size:32px;line-height:1;color:#ffd98a;text-shadow:0 1px 2px rgba(90,10,40,.6);padding:0 .15em .05em;}
 .envelope.open .seal{opacity:0;transform:translate(-50%,-50%) scale(0);}
 .tap-hint{margin-top:32px;font-size:12.5px;letter-spacing:3px;text-transform:uppercase;opacity:.6;animation:pulse 2s ease-in-out infinite;}
 @keyframes pulse{0%,100%{opacity:.4;}50%{opacity:.85;}}
@@ -256,14 +257,14 @@ body.go .hero-lines span:nth-child(2){transition-delay:1.9s;}
 
 <!-- INTRO -->
 <div id="intro">
-  <div class="env-kicker">Someone made you something…</div>
+  <div class="env-kicker">I wrote you something</div>
   <div class="envelope" id="envelope">
     <div class="env-body"></div>
-    <div class="env-letter"><span>For you</span></div>
+    <div class="env-letter"><span>For my wife</span></div>
     <div class="env-flap"></div>
-    <div class="seal">🤍</div>
+    <div class="seal"><span>Z</span></div>
   </div>
-  <div class="tap-hint">tap to open</div>
+  <div class="tap-hint">open it</div>
 </div>
 
 <button id="music" aria-label="Music">🎵</button>
