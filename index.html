@@ -793,26 +793,24 @@ $('music').addEventListener('click',()=>wantMusic?pauseMusic():playMusic());
     .then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)))
     .then(b=>{musicBuf=b;if(wantMusic)startMusic();})
     .catch(()=>{useEl=true;if(wantMusic)elPlay();});
-  setTimeout(loadCheer,800);})();
+  setTimeout(loadFx,800);})();
 // only the app being hidden pauses sound; iPhone can also suspend audio after a call or alarm, so any tap brings it back
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend();if(useEl)bgm.pause();}
   else if(wantMusic){if(ac)ac.resume();if(useEl)bgm.play().catch(()=>{});}});
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(wantMusic&&ac&&ac.state!=='running'&&!document.hidden)ac.resume();},{passive:true}));
 
-/* Birthday cheer: a real recording of a party crowd clapping and cheering (Mixkit, free licence).
-   Plays for 3 seconds with a soft fade at the end; the song dips a little underneath. */
-const CHEER_SRC='birthday-cheer.mp3',CHEER_RMS=.11;
-let cheerGain=1;
-function loadCheer(){if(useEl||clapBuf)return;fetch(CHEER_SRC).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+/* Wish sound: a party horn the moment the candles go out, then a birthday cheer with clapping
+   (both from Pixabay, free licence). 3 seconds in total, soft fade at the end. */
+const FX={horn:{src:'party-horn.mp3',buf:null,g:1},cheer:{src:'birthday-cheer.mp3',buf:null,g:1}},FX_RMS=.11;
+function loadFx(){if(useEl)return;Object.values(FX).forEach(f=>{if(f.buf)return;fetch(f.src).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
   .then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)))
-  .then(b=>{clapBuf=b;const d=b.getChannelData(0),n=Math.min(d.length,Math.floor(b.sampleRate*3));let q=0;for(let i=0;i<n;i++)q+=d[i]*d[i];
-    cheerGain=Math.min(2,CHEER_RMS/Math.max(1e-4,Math.sqrt(q/n)));}).catch(()=>{});}
+  .then(b=>{f.buf=b;const d=b.getChannelData(0);let q=0,pk=0;for(let i=0;i<d.length;i++){q+=d[i]*d[i];pk=Math.max(pk,Math.abs(d[i]));}f.g=Math.min(2,FX_RMS/Math.max(1e-4,Math.sqrt(q/d.length)),.95/Math.max(pk,1e-4));}).catch(()=>{});});}
+function playFx(f,at,end){const a=ac,s=a.createBufferSource(),g=a.createGain();s.buffer=f.buf;
+  g.gain.setValueAtTime(f.g,at);g.gain.setValueAtTime(f.g,end-.4);g.gain.linearRampToValueAtTime(0,end);s.connect(g).connect(a.destination);s.start(at);s.stop(end);}
 function playClaps(){const a=audio();
-  if(!a||useEl||!clapBuf){const el=new Audio(CHEER_SRC);el.volume=.7;el.play().catch(()=>{});setTimeout(()=>{el.pause();},3000);
-    if(useEl){bgm.volume=MUSIC_VOL*.5;setTimeout(()=>{bgm.volume=MUSIC_VOL;},3000);}return;}
-  a.resume();const now=a.currentTime,s=a.createBufferSource(),g=a.createGain();s.buffer=clapBuf;
-  g.gain.setValueAtTime(cheerGain,now);g.gain.setValueAtTime(cheerGain,now+2.6);g.gain.linearRampToValueAtTime(0,now+3);
-  s.connect(g).connect(a.destination);s.start(now);s.stop(now+3);
+  if(!a||useEl||!FX.horn.buf||!FX.cheer.buf){const h=new Audio(FX.horn.src),c=new Audio(FX.cheer.src);h.volume=c.volume=.7;h.play().catch(()=>{});
+    setTimeout(()=>c.play().catch(()=>{}),700);setTimeout(()=>{h.pause();c.pause();},3000);return;}
+  a.resume();const now=a.currentTime;playFx(FX.horn,now,now+1.2);playFx(FX.cheer,now+.7,now+3);
   if(musicGain){const mg=musicGain.gain,lo=wantMusic?MUSIC_VOL*.5:0,hi=wantMusic?MUSIC_VOL:0;
     mg.cancelScheduledValues(now);mg.setValueAtTime(mg.value,now);mg.linearRampToValueAtTime(lo,now+.2);mg.setValueAtTime(lo,now+2.8);mg.linearRampToValueAtTime(hi,now+3.5);}}
 
