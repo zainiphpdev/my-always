@@ -793,34 +793,28 @@ $('music').addEventListener('click',()=>wantMusic?pauseMusic():playMusic());
     .then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)))
     .then(b=>{musicBuf=b;if(wantMusic)startMusic();})
     .catch(()=>{useEl=true;if(wantMusic)elPlay();});
-  setTimeout(()=>{if(!clapBuf)clapBuf=makeClaps(ac);},1500);})();
+  setTimeout(loadCheer,800);})();
 // only the app being hidden pauses sound; iPhone can also suspend audio after a call or alarm, so any tap brings it back
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ac)ac.suspend();if(useEl)bgm.pause();}
   else if(wantMusic){if(ac)ac.resume();if(useEl)bgm.play().catch(()=>{});}});
 ['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(wantMusic&&ac&&ac.state!=='running'&&!document.hidden)ac.resume();},{passive:true}));
 
-/* Crowd applause, synthesised: 48 clappers, each with its own rhythm, tone and place in the stereo field */
-function makeClaps(a){const sr=a.sampleRate,len=Math.floor(sr*3),buf=a.createBuffer(2,len,sr),L=buf.getChannelData(0),R=buf.getChannelData(1);
-  for(let c=0;c<48;c++){const rate=rnd(3.6,5.6),pan=rnd(-1,1),pl=Math.cos((pan+1)*Math.PI/4),pr=Math.sin((pan+1)*Math.PI/4),amp=rnd(.35,1);
-    const fc=rnd(800,2600),Q=rnd(.9,1.6),w=2*Math.PI*fc/sr,al=Math.sin(w)/(2*Q),a0=1+al,b0=al/a0,b2=-al/a0,a1=-2*Math.cos(w)/a0,a2=(1-al)/a0;
-    let t=rnd(0,.3);
-    while(t<3){const st=Math.floor(t*sr),tau=rnd(.006,.015)*sr,n=Math.min(Math.floor(tau*7),len-st),ga=amp*rnd(.7,1.1),att=sr*.0006;
-      let x1=0,x2=0,y1=0,y2=0;
-      for(let i=0;i<n;i++){const x=Math.random()*2-1,y=b0*x+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;
-        const v=(y*1.6+x*.25)*(i<att?i/att:1)*Math.exp(-i/tau)*ga;L[st+i]+=v*pl;R[st+i]+=v*pr;}
-      t+=(1/rate)*rnd(.82,1.18);}}
-  let lp=0;for(let i=0;i<len;i++){lp=.96*lp+.04*(Math.random()*2-1);L[i]+=lp*1.4;R[i]+=lp*1.4;}
-  const L0=L.slice(),R0=R.slice(),D=[.019,.033,.051].map(x=>Math.floor(x*sr)),G=[.28,.2,.13];
-  for(let i=0;i<len;i++)for(let k=0;k<3;k++)if(i>=D[k]){L[i]+=G[k]*R0[i-D[k]];R[i]+=G[k]*L0[i-D[k]];}
-  let pk=0;for(let i=0;i<len;i++){const tt=i/sr,e=Math.min(1,tt/.25)*(tt>2.45?Math.max(0,(3-tt)/.55):1);L[i]*=e;R[i]*=e;pk=Math.max(pk,Math.abs(L[i]),Math.abs(R[i]));}
-  const k=1/(pk||1),th=Math.tanh(1.8);for(let i=0;i<len;i++){L[i]=Math.tanh(1.8*L[i]*k)/th*.95;R[i]=Math.tanh(1.8*R[i]*k)/th*.95;}
-  return buf;}
-/* Applause for exactly 3 seconds, loud over the song (the song dips under it, then comes back) */
-function playClaps(){const a=audio();if(!a)return;a.resume();if(!clapBuf)clapBuf=makeClaps(a);const now=a.currentTime;
-  const s=a.createBufferSource();s.buffer=clapBuf;const g=a.createGain();g.gain.value=1.2;s.connect(g).connect(fxBus);s.start(now);s.stop(now+3);
-  if(!useEl&&musicGain){const mg=musicGain.gain,lo=wantMusic?MUSIC_VOL*.22:0,hi=wantMusic?MUSIC_VOL:0;
-    mg.cancelScheduledValues(now);mg.setValueAtTime(mg.value,now);mg.linearRampToValueAtTime(lo,now+.15);mg.setValueAtTime(lo,now+2.85);mg.linearRampToValueAtTime(hi,now+3.6);}
-  else if(useEl){bgm.volume=.18;setTimeout(()=>{bgm.volume=MUSIC_VOL;},3000);}}
+/* Birthday cheer: a real recording of a party crowd clapping and cheering (Mixkit, free licence).
+   Plays for 3 seconds with a soft fade at the end; the song dips a little underneath. */
+const CHEER_SRC='birthday-cheer.mp3',CHEER_RMS=.11;
+let cheerGain=1;
+function loadCheer(){if(useEl||clapBuf)return;fetch(CHEER_SRC).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer();})
+  .then(ab=>new Promise((res,rej)=>ac.decodeAudioData(ab,res,rej)))
+  .then(b=>{clapBuf=b;const d=b.getChannelData(0),n=Math.min(d.length,Math.floor(b.sampleRate*3));let q=0;for(let i=0;i<n;i++)q+=d[i]*d[i];
+    cheerGain=Math.min(2,CHEER_RMS/Math.max(1e-4,Math.sqrt(q/n)));}).catch(()=>{});}
+function playClaps(){const a=audio();
+  if(!a||useEl||!clapBuf){const el=new Audio(CHEER_SRC);el.volume=.7;el.play().catch(()=>{});setTimeout(()=>{el.pause();},3000);
+    if(useEl){bgm.volume=MUSIC_VOL*.5;setTimeout(()=>{bgm.volume=MUSIC_VOL;},3000);}return;}
+  a.resume();const now=a.currentTime,s=a.createBufferSource(),g=a.createGain();s.buffer=clapBuf;
+  g.gain.setValueAtTime(cheerGain,now);g.gain.setValueAtTime(cheerGain,now+2.6);g.gain.linearRampToValueAtTime(0,now+3);
+  s.connect(g).connect(a.destination);s.start(now);s.stop(now+3);
+  if(musicGain){const mg=musicGain.gain,lo=wantMusic?MUSIC_VOL*.5:0,hi=wantMusic?MUSIC_VOL:0;
+    mg.cancelScheduledValues(now);mg.setValueAtTime(mg.value,now);mg.linearRampToValueAtTime(lo,now+.2);mg.setValueAtTime(lo,now+2.8);mg.linearRampToValueAtTime(hi,now+3.5);}}
 
 /* ===== Intro ===== */
 let opened=false;
